@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgriSmart — Smart Agriculture for Modern Farmers</title>
+<meta name="description" content="AgriSmart empowers farmers with crop advisory, weather insights, market prices, and digital farm management.">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{fontFamily:{sans:['Inter','system-ui','sans-serif']},colors:{agri:{50:'#ecfdf5',100:'#d1fae5',200:'#a7f3d0',300:'#6ee7b7',400:'#34d399',500:'#10b981',600:'#059669',700:'#047857',800:'#065f46',900:'#064e3b'}}}}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>#loader{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ecfdf5,#fff);transition:opacity .5s,visibility .5s}#loader.hide{opacity:0;visibility:hidden}.glass{background:rgba(255,255,255,.65);backdrop-filter:blur(12px)}.dark .glass{background:rgba(15,23,42,.55)}#toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(120%);z-index:70;max-width:min(90vw,24rem);padding:.75rem 1rem;border-radius:1rem;font-size:.875rem;font-weight:500;box-shadow:0 10px 40px rgba(0,0,0,.15);transition:transform .35s ease,opacity .35s ease;opacity:0}#toast.show{transform:translateX(-50%) translateY(0);opacity:1}#toast.ok{background:#059669;color:#fff}#toast.err{background:#b91c1c;color:#fff}#modal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:1rem;background:rgba(0,0,0,.45)}#modal.open{display:flex}</style>
+</head>
+<body class="font-sans text-slate-800 dark:text-slate-100 bg-white dark:bg-slate-900 antialiased transition-colors duration-300">
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="modal" role="dialog" aria-modal="true">
+<div class="bg-white dark:bg-slate-900 max-w-lg w-full rounded-2xl p-6 shadow-2xl border border-slate-200 dark:border-slate-700">
+<h3 id="modalTitle" class="font-bold text-lg text-slate-900 dark:text-white mb-2"></h3>
+<p id="modalBody" class="text-sm text-slate-600 dark:text-slate-300 whitespace-pre-wrap"></p>
+<button type="button" id="modalClose" class="mt-5 w-full py-2.5 rounded-xl bg-agri-600 text-white text-sm font-semibold hover:bg-agri-700">Close</button>
+</div>
+</div>
+<div id="loader" role="status" aria-label="Loading"><div class="w-12 h-12 border-4 border-agri-200 border-t-agri-600 rounded-full animate-spin"></div></div>
+<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-agri-600 focus:text-white focus:rounded-lg">Skip to content</a>
+<header class="fixed top-0 inset-x-0 z-40 border-b border-agri-100/80 dark:border-slate-800 glass">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+<a href="#main" class="flex items-center gap-2 font-bold text-xl text-agri-800 dark:text-agri-400"><span class="w-9 h-9 rounded-xl bg-gradient-to-br from-agri-400 to-agri-700 flex items-center justify-center text-white text-sm">AS</span>AgriSmart</a>
+<nav class="hidden md:flex items-center gap-8 text-sm font-medium" aria-label="Primary">
+<a href="#features" class="hover:text-agri-600 dark:hover:text-agri-400 transition-colors">Features</a>
+<a href="#dashboard" class="hover:text-agri-600 dark:hover:text-agri-400 transition-colors">Dashboard</a>
+<a href="#marketplace" class="hover:text-agri-600 dark:hover:text-agri-400 transition-colors">Marketplace</a>
+<a href="#schemes" class="hover:text-agri-600 dark:hover:text-agri-400 transition-colors">Schemes</a>
+<a href="#knowledge" class="hover:text-agri-600 dark:hover:text-agri-400 transition-colors">Knowledge</a>
+<a href="#contact" class="hover:text-agri-600 dark:hover:text-agri-400 transition-colors">Contact</a>
+</nav>
+<div class="flex items-center gap-3">
+<button type="button" id="themeBtn" class="p-2 rounded-xl border border-agri-200 dark:border-slate-700 hover:bg-agri-50 dark:hover:bg-slate-800 transition-colors" aria-label="Toggle dark mode"><span class="dark:hidden">🌙</span><span class="hidden dark:inline">☀️</span></button>
+<a href="#contact" class="hidden sm:inline-flex px-4 py-2 rounded-xl bg-agri-600 text-white text-sm font-semibold hover:bg-agri-700 shadow-lg shadow-agri-600/25 transition-all hover:-translate-y-0.5">Get Started</a>
+</div>
+</div>
+</header>
+<main id="main">
+<section class="relative pt-28 pb-20 md:pt-36 md:pb-28 overflow-hidden" aria-labelledby="hero-title">
+<div class="absolute inset-0 bg-gradient-to-br from-agri-50 via-white to-emerald-50 dark:from-slate-900 dark:via-slate-900 dark:to-emerald-950 -z-10"></div>
+<div class="absolute top-20 right-0 w-[500px] h-[500px] bg-agri-400/20 rounded-full blur-3xl -z-10"></div>
+<div class="absolute bottom-0 left-0 w-96 h-96 bg-emerald-300/20 rounded-full blur-3xl -z-10"></div>
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-12 lg:gap-8 items-center">
+<div>
+<p class="text-agri-600 dark:text-agri-400 font-semibold text-sm uppercase tracking-wider mb-4">Eco-tech for every field</p>
+<h1 id="hero-title" class="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight text-slate-900 dark:text-white mb-6">Empowering Farmers with <span class="bg-gradient-to-r from-agri-500 to-emerald-700 bg-clip-text text-transparent">Smart Agriculture</span> Solutions</h1>
+<p class="text-lg text-slate-600 dark:text-slate-300 mb-8 max-w-xl">Smart farming tools, hyperlocal weather insights, and fair market access—so you grow more with less guesswork.</p>
+<div class="flex flex-wrap gap-4">
+<a href="#contact" class="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-agri-600 text-white font-semibold shadow-xl shadow-agri-600/30 hover:bg-agri-700 hover:-translate-y-1 transition-all">Get Started</a>
+<a href="#features" class="inline-flex items-center justify-center px-6 py-3 rounded-xl border-2 border-agri-600 text-agri-700 dark:text-agri-400 font-semibold hover:bg-agri-50 dark:hover:bg-slate-800 transition-all">Explore Features</a>
+</div>
+<div class="mt-10 flex items-center gap-6 text-sm text-slate-500 dark:text-slate-400">
+<div class="flex -space-x-2"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop" alt="" class="w-10 h-10 rounded-full border-2 border-white dark:border-slate-900 object-cover"><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop" alt="" class="w-10 h-10 rounded-full border-2 border-white dark:border-slate-900 object-cover"><img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&h=80&fit=crop" alt="" class="w-10 h-10 rounded-full border-2 border-white dark:border-slate-900 object-cover"></div>
+<p><strong class="text-slate-800 dark:text-white">12k+</strong> farmers onboarded</p>
+</div>
+</div>
+<div class="relative">
+<div class="aspect-[4/3] rounded-3xl bg-gradient-to-br from-agri-400/30 to-emerald-600/40 p-1 shadow-2xl shadow-agri-900/10">
+<div class="h-full w-full rounded-[1.4rem] overflow-hidden bg-white dark:bg-slate-800 border border-white/50 dark:border-slate-700">
+<img src="https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=800&h=600&fit=crop" alt="Farmer in green field using tablet" class="w-full h-full object-cover" width="800" height="600" loading="eager">
+</div>
+</div>
+<div class="absolute -bottom-4 -left-4 sm:left-4 glass rounded-2xl p-4 shadow-lg border border-white/60 dark:border-slate-600 max-w-[200px]">
+<p class="text-xs text-agri-600 dark:text-agri-400 font-semibold">Today’s yield forecast</p>
+<p class="text-2xl font-bold text-slate-900 dark:text-white">+18%</p>
+</div>
+</div>
+</div>
+</section>
+<section id="features" class="py-20 bg-slate-50 dark:bg-slate-950" aria-labelledby="features-title">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="text-center max-w-2xl mx-auto mb-14">
+<h2 id="features-title" class="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-4">Everything your farm needs</h2>
+<p class="text-slate-600 dark:text-slate-400">Six pillars of intelligence—designed for fields, markets, and communities.</p>
+</div>
+<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+<article class="group bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-agri-200 dark:hover:border-agri-800 transition-all duration-300">
+<div class="w-12 h-12 rounded-xl bg-agri-100 dark:bg-agri-900 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">🌾</div>
+<h3 class="font-semibold text-lg mb-2 text-slate-900 dark:text-white">Crop Advisory</h3>
+<p class="text-slate-600 dark:text-slate-400 text-sm">AI-backed sowing windows, pest alerts, and nutrient plans tuned to your soil.</p>
+</article>
+<article class="group bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-agri-200 dark:hover:border-agri-800 transition-all duration-300">
+<div class="w-12 h-12 rounded-xl bg-agri-100 dark:bg-agri-900 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">🌤️</div>
+<h3 class="font-semibold text-lg mb-2 text-slate-900 dark:text-white">Weather System</h3>
+<p class="text-slate-600 dark:text-slate-400 text-sm">Hyperlocal forecasts, rainfall probability, and frost warnings in one glance.</p>
+</article>
+<article class="group bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-agri-200 dark:hover:border-agri-800 transition-all duration-300">
+<div class="w-12 h-12 rounded-xl bg-agri-100 dark:bg-agri-900 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">📈</div>
+<h3 class="font-semibold text-lg mb-2 text-slate-900 dark:text-white">Market Prices</h3>
+<p class="text-slate-600 dark:text-slate-400 text-sm">Live mandi rates, trends, and alerts so you sell at the right hour.</p>
+</article>
+<article class="group bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-agri-200 dark:hover:border-agri-800 transition-all duration-300">
+<div class="w-12 h-12 rounded-xl bg-agri-100 dark:bg-agri-900 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">🧭</div>
+<h3 class="font-semibold text-lg mb-2 text-slate-900 dark:text-white">Farm Management</h3>
+<p class="text-slate-600 dark:text-slate-400 text-sm">Tasks, inventory, labor logs, and equipment maintenance in a single workspace.</p>
+</article>
+<article class="group bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-agri-200 dark:hover:border-agri-800 transition-all duration-300">
+<div class="w-12 h-12 rounded-xl bg-agri-100 dark:bg-agri-900 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">🛒</div>
+<h3 class="font-semibold text-lg mb-2 text-slate-900 dark:text-white">Marketplace</h3>
+<p class="text-slate-600 dark:text-slate-400 text-sm">Connect with verified buyers and list graded produce with transparent pricing.</p>
+</article>
+<article class="group bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-agri-200 dark:hover:border-agri-800 transition-all duration-300">
+<div class="w-12 h-12 rounded-xl bg-agri-100 dark:bg-agri-900 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">🏛️</div>
+<h3 class="font-semibold text-lg mb-2 text-slate-900 dark:text-white">Government Schemes</h3>
+<p class="text-slate-600 dark:text-slate-400 text-sm">Eligibility-aware discovery for subsidies, insurance, and credit programs.</p>
+</article>
+</div>
+</div>
+</section>
+<section id="dashboard" class="py-20 bg-white dark:bg-slate-900" aria-labelledby="dash-title">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10">
+<div>
+<h2 id="dash-title" class="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-2">Dashboard preview</h2>
+<p class="text-slate-600 dark:text-slate-400">A calm command center for daily farm decisions.</p>
+</div>
+<span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-agri-100 dark:bg-agri-900 text-agri-800 dark:text-agri-300 text-sm font-medium">Live demo UI</span>
+</div>
+<div class="rounded-3xl border border-slate-200 dark:border-slate-700 bg-gradient-to-br from-slate-50 to-agri-50/50 dark:from-slate-800 dark:to-slate-900 p-4 sm:p-6 shadow-xl">
+<div class="grid lg:grid-cols-3 gap-6">
+<div class="lg:col-span-2 space-y-6">
+<div class="grid sm:grid-cols-3 gap-4">
+<div class="bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-700">
+<p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase">Weather</p>
+<p class="text-3xl font-bold text-slate-900 dark:text-white mt-1">28°C</p>
+<p class="text-sm text-agri-600 dark:text-agri-400">Pune · Partly cloudy</p>
+<p class="text-xs text-slate-500 mt-2">Rain 40% · Wind 12 km/h</p>
+</div>
+<div class="bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-700">
+<p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase">Crop health</p>
+<p class="text-3xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">Good</p>
+<p class="text-sm text-slate-600 dark:text-slate-300">Wheat · Block A2</p>
+<div class="mt-3 h-2 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden"><div class="h-full w-[78%] rounded-full bg-gradient-to-r from-agri-400 to-emerald-500"></div></div>
+</div>
+<div class="bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-700">
+<p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase">Soil moisture</p>
+<p class="text-3xl font-bold text-sky-600 dark:text-sky-400 mt-1">62%</p>
+<p class="text-sm text-slate-600 dark:text-slate-300">Optimal range</p>
+<p class="text-xs text-slate-500 mt-2">Last sensor sync: 12 min ago</p>
+</div>
+</div>
+<div class="bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-100 dark:border-slate-700">
+<div class="flex items-center justify-between mb-4">
+<h3 class="font-semibold text-slate-900 dark:text-white">Tomato — mandi price (₹/q)</h3>
+<span class="text-xs px-2 py-1 rounded-lg bg-agri-100 dark:bg-agri-900 text-agri-700 dark:text-agri-300">7 days</span>
+</div>
+<div class="h-56"><canvas id="priceChart" aria-label="Market price chart"></canvas></div>
+</div>
+</div>
+<div class="space-y-6">
+<div class="bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-slate-100 dark:border-slate-700">
+<h3 class="font-semibold text-slate-900 dark:text-white mb-4">Quick stats</h3>
+<ul class="space-y-4 text-sm">
+<li class="flex justify-between"><span class="text-slate-500">Active plots</span><span class="font-semibold text-slate-900 dark:text-white">14</span></li>
+<li class="flex justify-between"><span class="text-slate-500">Irrigation saved</span><span class="font-semibold text-agri-600">22%</span></li>
+<li class="flex justify-between"><span class="text-slate-500">Open orders</span><span class="font-semibold text-slate-900 dark:text-white">6</span></li>
+<li class="flex justify-between"><span class="text-slate-500">Scheme matches</span><span class="font-semibold text-emerald-600">3</span></li>
+</ul>
+</div>
+<div class="bg-gradient-to-br from-agri-600 to-emerald-800 rounded-2xl p-5 text-white shadow-lg">
+<p class="text-sm opacity-90">Next best action</p>
+<p class="font-semibold text-lg mt-1">Schedule drip for Block C1 before 6 PM</p>
+<button type="button" id="ackBtn" class="mt-4 w-full py-2 rounded-xl bg-white/20 hover:bg-white/30 text-sm font-medium transition-colors">Acknowledge</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="marketplace" class="py-20 bg-slate-50 dark:bg-slate-950" aria-labelledby="market-title">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<h2 id="market-title" class="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-4 text-center">Marketplace</h2>
+<p class="text-slate-600 dark:text-slate-400 text-center mb-10 max-w-xl mx-auto">Fresh listings from verified farmers—fruits, vegetables, and grains.</p>
+<div class="flex flex-col sm:flex-row gap-4 mb-10 max-w-3xl mx-auto">
+<label class="sr-only" for="search">Search produce</label>
+<input type="search" id="search" placeholder="Search tomatoes, basmati, mangoes…" class="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3 text-sm focus:ring-2 focus:ring-agri-500 outline-none">
+<label class="sr-only" for="filter">Filter category</label>
+<select id="filter" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3 text-sm focus:ring-2 focus:ring-agri-500 outline-none sm:w-48">
+<option>All categories</option>
+<option>Fruits</option>
+<option>Vegetables</option>
+<option>Grains</option>
+</select>
+</div>
+<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+<article class="mp-product bg-white dark:bg-slate-900 rounded-2xl overflow-hidden border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-lg transition-shadow group" data-category="Fruits">
+<img src="https://images.unsplash.com/photo-1610832958506-aa563681feaf?w=400&h=240&fit=crop" alt="Fresh mangoes" class="h-40 w-full object-cover group-hover:scale-105 transition-transform duration-300" width="400" height="240" loading="lazy">
+<div class="p-4">
+<h3 class="font-semibold text-slate-900 dark:text-white">Alphonso Mangoes</h3>
+<p class="text-sm text-slate-500">Grade A · 500 kg lot</p>
+<p class="text-agri-700 dark:text-agri-400 font-bold mt-2">₹ 85 / kg</p>
+<button type="button" class="product-inq mt-3 w-full py-2 rounded-xl border border-agri-200 dark:border-agri-700 text-sm font-semibold text-agri-700 dark:text-agri-300 hover:bg-agri-50 dark:hover:bg-slate-800" data-product="Alphonso Mangoes">Inquire</button>
+</div>
+</article>
+<article class="mp-product bg-white dark:bg-slate-900 rounded-2xl overflow-hidden border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-lg transition-shadow group" data-category="Vegetables">
+<img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400&h=240&fit=crop" alt="Fresh vegetables" class="h-40 w-full object-cover group-hover:scale-105 transition-transform duration-300" width="400" height="240" loading="lazy">
+<div class="p-4">
+<h3 class="font-semibold text-slate-900 dark:text-white">Mixed Vegetables</h3>
+<p class="text-sm text-slate-500">Organic · Cold chain</p>
+<p class="text-agri-700 dark:text-agri-400 font-bold mt-2">₹ 42 / kg</p>
+<button type="button" class="product-inq mt-3 w-full py-2 rounded-xl border border-agri-200 dark:border-agri-700 text-sm font-semibold text-agri-700 dark:text-agri-300 hover:bg-agri-50 dark:hover:bg-slate-800" data-product="Mixed Vegetables">Inquire</button>
+</div>
+</article>
+<article class="mp-product bg-white dark:bg-slate-900 rounded-2xl overflow-hidden border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-lg transition-shadow group" data-category="Grains">
+<img src="https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&h=240&fit=crop" alt="Wheat grains" class="h-40 w-full object-cover group-hover:scale-105 transition-transform duration-300" width="400" height="240" loading="lazy">
+<div class="p-4">
+<h3 class="font-semibold text-slate-900 dark:text-white">Premium Wheat</h3>
+<p class="text-sm text-slate-500">MP origin · FSSAI compliant</p>
+<p class="text-agri-700 dark:text-agri-400 font-bold mt-2">₹ 2,450 / q</p>
+<button type="button" class="product-inq mt-3 w-full py-2 rounded-xl border border-agri-200 dark:border-agri-700 text-sm font-semibold text-agri-700 dark:text-agri-300 hover:bg-agri-50 dark:hover:bg-slate-800" data-product="Premium Wheat">Inquire</button>
+</div>
+</article>
+</div>
+<div class="grid md:grid-cols-2 gap-6">
+<button type="button" class="mp-conn bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-100 dark:border-slate-800 shadow-sm flex gap-4 items-center hover:border-agri-200 dark:hover:border-agri-800 transition-colors w-full text-left" data-role="farmer" data-name="Sunita Patil">
+<img src="https://images.unsplash.com/photo-1560493676-04071c5f467b?w=120&h=120&fit=crop" alt="" class="w-16 h-16 rounded-2xl object-cover shrink-0" width="120" height="120" loading="lazy">
+<div>
+<p class="text-xs uppercase text-agri-600 font-semibold">Farmer</p>
+<span class="font-semibold text-slate-900 dark:text-white block">Sunita Patil</span>
+<p class="text-sm text-slate-500">Tomato · Nashik · 4.9★</p>
+</div>
+<span class="ml-auto text-sm font-medium text-agri-600 shrink-0">View profile →</span>
+</button>
+<button type="button" class="mp-conn bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-100 dark:border-slate-800 shadow-sm flex gap-4 items-center hover:border-agri-200 dark:hover:border-agri-800 transition-colors w-full text-left" data-role="buyer" data-name="FreshMart Co-op">
+<img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=120&h=120&fit=crop" alt="" class="w-16 h-16 rounded-2xl object-cover shrink-0" width="120" height="120" loading="lazy">
+<div>
+<p class="text-xs uppercase text-sky-600 font-semibold">Buyer</p>
+<span class="font-semibold text-slate-900 dark:text-white block">FreshMart Co-op</span>
+<p class="text-sm text-slate-500">Procurement · ISO certified</p>
+</div>
+<span class="ml-auto text-sm font-medium text-agri-600 shrink-0">Connect →</span>
+</button>
+</div>
+</div>
+</section>
+<section id="schemes" class="py-20 bg-white dark:bg-slate-900" aria-labelledby="schemes-title">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<h2 id="schemes-title" class="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-4 text-center">Government schemes</h2>
+<p class="text-slate-600 dark:text-slate-400 text-center mb-12 max-w-2xl mx-auto">Curated programs with clear eligibility—apply in minutes from your phone.</p>
+<div class="grid md:grid-cols-3 gap-6">
+<article class="rounded-2xl border border-slate-200 dark:border-slate-700 p-6 bg-gradient-to-b from-white to-agri-50/30 dark:from-slate-800 dark:to-slate-900 shadow-sm hover:shadow-md transition-shadow">
+<h3 class="font-semibold text-lg text-slate-900 dark:text-white mb-2">PM-KISAN</h3>
+<p class="text-sm text-slate-600 dark:text-slate-400 mb-4">Income support of ₹6,000/year in three equal installments for small and marginal farmers.</p>
+<p class="text-xs font-semibold text-slate-500 uppercase mb-1">Eligibility</p>
+<p class="text-sm text-slate-700 dark:text-slate-300 mb-4">Landholding farmers; Aadhaar linked bank account.</p>
+<button type="button" class="scheme-apply w-full py-2.5 rounded-xl bg-agri-600 text-white text-sm font-semibold hover:bg-agri-700 transition-colors" data-scheme="PM-KISAN">Apply Now</button>
+</article>
+<article class="rounded-2xl border border-slate-200 dark:border-slate-700 p-6 bg-gradient-to-b from-white to-agri-50/30 dark:from-slate-800 dark:to-slate-900 shadow-sm hover:shadow-md transition-shadow">
+<h3 class="font-semibold text-lg text-slate-900 dark:text-white mb-2">Soil Health Card</h3>
+<p class="text-sm text-slate-600 dark:text-slate-400 mb-4">Free soil testing and crop-wise recommendations to optimize fertilizer use.</p>
+<p class="text-xs font-semibold text-slate-500 uppercase mb-1">Eligibility</p>
+<p class="text-sm text-slate-700 dark:text-slate-300 mb-4">All farmers; samples via registered centers.</p>
+<button type="button" class="scheme-apply w-full py-2.5 rounded-xl bg-agri-600 text-white text-sm font-semibold hover:bg-agri-700 transition-colors" data-scheme="Soil Health Card">Apply Now</button>
+</article>
+<article class="rounded-2xl border border-slate-200 dark:border-slate-700 p-6 bg-gradient-to-b from-white to-agri-50/30 dark:from-slate-800 dark:to-slate-900 shadow-sm hover:shadow-md transition-shadow">
+<h3 class="font-semibold text-lg text-slate-900 dark:text-white mb-2">Agricultural Infrastructure Fund</h3>
+<p class="text-sm text-slate-600 dark:text-slate-400 mb-4">Financing for post-harvest infrastructure, processing, and cold chains.</p>
+<p class="text-xs font-semibold text-slate-500 uppercase mb-1">Eligibility</p>
+<p class="text-sm text-slate-700 dark:text-slate-300 mb-4">FPOs, startups, agribusinesses, and primary farm credit societies.</p>
+<button type="button" class="scheme-apply w-full py-2.5 rounded-xl bg-agri-600 text-white text-sm font-semibold hover:bg-agri-700 transition-colors" data-scheme="Agricultural Infrastructure Fund">Apply Now</button>
+</article>
+</div>
+</div>
+</section>
+<section id="knowledge" class="py-20 bg-slate-50 dark:bg-slate-950" aria-labelledby="know-title">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<h2 id="know-title" class="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-12 text-center">Knowledge hub</h2>
+<div class="grid lg:grid-cols-3 gap-8">
+<div class="lg:col-span-2 space-y-6">
+<h3 class="font-semibold text-slate-900 dark:text-white">Latest articles</h3>
+<div class="grid sm:grid-cols-2 gap-4">
+<article class="bg-white dark:bg-slate-900 rounded-2xl overflow-hidden border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
+<img src="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&h=200&fit=crop" alt="" class="h-32 w-full object-cover" width="400" height="200" loading="lazy">
+<div class="p-4">
+<h4 class="font-semibold text-slate-900 dark:text-white">Drip irrigation on a budget</h4>
+<p class="text-xs text-slate-500 mt-1">6 min read</p>
+<button type="button" class="article-read mt-3 text-sm font-semibold text-agri-600 dark:text-agri-400 hover:underline" data-slug="drip">Read article</button>
+</div>
+</article>
+<article class="bg-white dark:bg-slate-900 rounded-2xl overflow-hidden border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
+<img src="https://images.unsplash.com/photo-1464226184884-fa280b87c399?w=400&h=200&fit=crop" alt="" class="h-32 w-full object-cover" width="400" height="200" loading="lazy">
+<div class="p-4">
+<h4 class="font-semibold text-slate-900 dark:text-white">Soil microbiome basics</h4>
+<p class="text-xs text-slate-500 mt-1">4 min read</p>
+<button type="button" class="article-read mt-3 text-sm font-semibold text-agri-600 dark:text-agri-400 hover:underline" data-slug="soil">Read article</button>
+</div>
+</article>
+</div>
+<div class="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 aspect-video bg-slate-900">
+<img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800&h=450&fit=crop" alt="Video preview: farm aerial" class="w-full h-full object-cover opacity-80" width="800" height="450" loading="lazy">
+<div class="absolute inset-0 flex items-center justify-center">
+<button type="button" id="videoPlayBtn" class="w-16 h-16 rounded-full bg-white/90 flex items-center justify-center text-agri-700 shadow-lg hover:scale-110 transition-transform" aria-label="Play video">▶</button>
+</div>
+<p class="absolute bottom-4 left-4 text-white text-sm font-medium drop-shadow">Field Notes — Episode 12</p>
+</div>
+</div>
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 p-5 shadow-sm">
+<div class="flex items-center justify-between mb-4">
+<h3 class="font-semibold text-slate-900 dark:text-white">Community</h3>
+<span class="text-xs px-2 py-1 rounded-full bg-agri-100 dark:bg-agri-900 text-agri-700 dark:text-agri-300">Live</span>
+</div>
+<div id="commFeed" class="space-y-3 max-h-[280px] overflow-y-auto text-sm"></div>
+<div class="mt-4 flex gap-2">
+<label class="sr-only" for="commInput">Community message</label>
+<input type="text" id="commInput" placeholder="Ask the community…" class="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-agri-500">
+<button type="button" id="commPostBtn" class="px-4 py-2 rounded-xl bg-agri-600 text-white text-sm font-semibold hover:bg-agri-700">Post</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="py-20 bg-gradient-to-b from-agri-50 to-white dark:from-slate-900 dark:to-slate-950" aria-labelledby="test-title">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<h2 id="test-title" class="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-4 text-center">Farmer stories</h2>
+<p class="text-center text-slate-600 dark:text-slate-400 mb-10">Trusted by growers from coast to heartland.</p>
+<div class="relative max-w-3xl mx-auto">
+<div id="tSlides" class="overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 glass shadow-xl">
+<div class="flex transition-transform duration-500 ease-out" id="tTrack" style="width:300%">
+<div class="w-1/3 flex-shrink-0 p-8 sm:p-10">
+<div class="flex items-center gap-4 mb-4">
+<img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=96&h=96&fit=crop" alt="Ananya" class="w-14 h-14 rounded-full object-cover ring-2 ring-agri-200" width="96" height="96" loading="lazy">
+<div><p class="font-semibold text-slate-900 dark:text-white">Ananya K.</p><p class="text-sm text-slate-500">Floriculture · Karnataka</p></div>
+</div>
+<p class="text-slate-700 dark:text-slate-300">“Weather alerts and mandi prices on one screen cut our spoilage by half. Selling finally feels predictable.”</p>
+</div>
+<div class="w-1/3 flex-shrink-0 p-8 sm:p-10">
+<div class="flex items-center gap-4 mb-4">
+<img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=96&h=96&fit=crop" alt="Harpreet" class="w-14 h-14 rounded-full object-cover ring-2 ring-agri-200" width="96" height="96" loading="lazy">
+<div><p class="font-semibold text-slate-900 dark:text-white">Harpreet S.</p><p class="text-sm text-slate-500">Wheat · Punjab</p></div>
+</div>
+<p class="text-slate-700 dark:text-slate-300">“Soil cards synced with advisory helped us reduce urea without losing yield. The dashboard is genuinely useful.”</p>
+</div>
+<div class="w-1/3 flex-shrink-0 p-8 sm:p-10">
+<div class="flex items-center gap-4 mb-4">
+<img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=96&h=96&fit=crop" alt="Lakshmi" class="w-14 h-14 rounded-full object-cover ring-2 ring-agri-200" width="96" height="96" loading="lazy">
+<div><p class="font-semibold text-slate-900 dark:text-white">Lakshmi R.</p><p class="text-sm text-slate-500">Vegetables · Tamil Nadu</p></div>
+</div>
+<p class="text-slate-700 dark:text-slate-300">“Marketplace intros doubled our off-season buyers. Support replies in our language made onboarding easy.”</p>
+</div>
+</div>
+</div>
+<div class="flex justify-center gap-2 mt-6">
+<button type="button" class="t-dot w-2.5 h-2.5 rounded-full bg-agri-600" data-i="0" aria-label="Slide 1"></button>
+<button type="button" class="t-dot w-2.5 h-2.5 rounded-full bg-slate-300 dark:bg-slate-500" data-i="1" aria-label="Slide 2"></button>
+<button type="button" class="t-dot w-2.5 h-2.5 rounded-full bg-slate-300 dark:bg-slate-500" data-i="2" aria-label="Slide 3"></button>
+</div>
+</div>
+</section>
+<section id="contact" class="py-20 bg-white dark:bg-slate-900" aria-labelledby="contact-title">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<h2 id="contact-title" class="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-10 text-center">Contact us</h2>
+<div class="grid lg:grid-cols-2 gap-10 items-start">
+<form id="contactForm" class="space-y-4 bg-slate-50 dark:bg-slate-800/50 rounded-3xl p-6 sm:p-8 border border-slate-100 dark:border-slate-700 shadow-sm">
+<div class="grid sm:grid-cols-2 gap-4">
+<div><label for="fn" class="text-sm font-medium text-slate-700 dark:text-slate-300">Name</label><input id="fn" required class="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-agri-500"></div>
+<div><label for="em" class="text-sm font-medium text-slate-700 dark:text-slate-300">Email</label><input id="em" type="email" required class="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-agri-500"></div>
+</div>
+<div><label for="ph" class="text-sm font-medium text-slate-700 dark:text-slate-300">Phone</label><input id="ph" type="tel" class="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-agri-500"></div>
+<div><label for="msg" class="text-sm font-medium text-slate-700 dark:text-slate-300">Message</label><textarea id="msg" rows="4" class="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-agri-500"></textarea></div>
+<button type="submit" class="w-full py-3 rounded-xl bg-agri-600 text-white font-semibold hover:bg-agri-700 shadow-lg shadow-agri-600/25 transition-all">Send message</button>
+</form>
+<div class="space-y-6">
+<div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-6 bg-gradient-to-br from-agri-50 to-white dark:from-slate-800 dark:to-slate-900">
+<h3 class="font-semibold text-slate-900 dark:text-white mb-4">Reach us</h3>
+<ul class="space-y-3 text-sm text-slate-600 dark:text-slate-300">
+<li><strong class="text-slate-800 dark:text-white">Email:</strong> <a href="mailto:hello@agrismart.io" class="text-agri-600 dark:text-agri-400 hover:underline">hello@agrismart.io</a></li>
+<li><strong class="text-slate-800 dark:text-white">Phone:</strong> <a href="tel:+911800123456" class="text-agri-600 dark:text-agri-400 hover:underline">+91 1800-123-456</a></li>
+<li><strong class="text-slate-800 dark:text-white">Location:</strong> AgriSmart HQ, Baner, Pune 411045, India</li>
+</ul>
+</div>
+<div class="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 h-56 bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 text-sm font-medium" role="img" aria-label="Map placeholder">Map placeholder</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<footer class="bg-slate-900 text-slate-300 pt-16 pb-8">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="grid md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+<div>
+<div class="flex items-center gap-2 font-bold text-xl text-white mb-4"><span class="w-9 h-9 rounded-xl bg-gradient-to-br from-agri-400 to-agri-700 flex items-center justify-center text-sm">AS</span>AgriSmart</div>
+<p class="text-sm text-slate-400">Climate-smart tools for resilient farms and fair markets.</p>
+</div>
+<div>
+<h3 class="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Product</h3>
+<ul class="space-y-2 text-sm">
+<li><a href="#features" class="hover:text-white transition-colors">Features</a></li>
+<li><a href="#dashboard" class="hover:text-white transition-colors">Dashboard</a></li>
+<li><a href="#marketplace" class="hover:text-white transition-colors">Marketplace</a></li>
+</ul>
+</div>
+<div>
+<h3 class="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Company</h3>
+<ul class="space-y-2 text-sm">
+<li><a href="#schemes" class="hover:text-white transition-colors">Schemes</a></li>
+<li><a href="#knowledge" class="hover:text-white transition-colors">Knowledge</a></li>
+<li><a href="#contact" class="hover:text-white transition-colors">Contact</a></li>
+</ul>
+</div>
+<div>
+<h3 class="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Newsletter</h3>
+<p class="text-sm text-slate-400 mb-3">Weekly mandi pulse & weather tips.</p>
+<form id="newsletterForm" class="flex gap-2"><input id="nlEmail" name="email" type="email" required placeholder="Your email" class="flex-1 rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-agri-500"><button type="submit" class="px-4 py-2 rounded-xl bg-agri-600 text-white text-sm font-semibold hover:bg-agri-700">Join</button></form>
+<div class="flex gap-4 mt-6">
+<button type="button" class="soc w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center hover:bg-agri-600 transition-colors text-sm" data-network="Twitter" aria-label="Twitter">𝕏</button>
+<button type="button" class="soc w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center hover:bg-agri-600 transition-colors text-sm" data-network="LinkedIn" aria-label="LinkedIn">in</button>
+<button type="button" class="soc w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center hover:bg-agri-600 transition-colors text-sm" data-network="YouTube" aria-label="YouTube">▶</button>
+</div>
+</div>
+</div>
+<div class="border-t border-slate-800 pt-8 flex flex-col sm:flex-row justify-between gap-4 text-xs text-slate-500">
+<p>© <span id="y"></span> AgriSmart. All rights reserved.</p>
+<p><button type="button" class="legal hover:text-slate-300 underline-offset-2 hover:underline" data-page="privacy">Privacy</button> · <button type="button" class="legal hover:text-slate-300 underline-offset-2 hover:underline" data-page="terms">Terms</button></p>
+</div>
+</div>
+</footer>
+<script>
+(function(){
+var API='';
+function api(path,opts){
+opts=opts||{};
+return fetch(API+'/api'+path,Object.assign({headers:{'Content-Type':'application/json'}},opts)).then(function(r){
+return r.json().then(function(d){if(!r.ok)throw new Error(d.error||r.statusText);return d;});
+});
+}
+function toast(msg,ok){
+var t=document.getElementById('toast');
+t.textContent=msg;
+t.classList.remove('ok','err','show');
+t.classList.add(ok?'ok':'err');
+requestAnimationFrame(function(){t.classList.add('show');});
+setTimeout(function(){t.classList.remove('show');},3200);
+}
+function showModal(title,body){
+document.getElementById('modalTitle').textContent=title;
+document.getElementById('modalBody').textContent=body;
+document.getElementById('modal').classList.add('open');
+}
+document.getElementById('modalClose').addEventListener('click',function(){
+document.getElementById('modal').classList.remove('open');
+});
+document.getElementById('modal').addEventListener('click',function(e){
+if(e.target.id==='modal')document.getElementById('modal').classList.remove('open');
+});
+function esc(s){
+var d=document.createElement('div');
+d.textContent=s;
+return d.innerHTML;
+}
+function renderPost(p){
+var cls=p.bot?'p-3 rounded-xl bg-agri-50/80 dark:bg-slate-800/80 border border-agri-100 dark:border-slate-700':'p-3 rounded-xl bg-slate-50 dark:bg-slate-800';
+var sub=p.at?(p.author+' · '+p.at):p.author;
+return '<div class="'+cls+'"><p class="font-medium text-slate-800 dark:text-slate-200">'+esc(sub)+'</p><p class="text-slate-600 dark:text-slate-400">'+esc(p.body)+'</p></div>';
+}
+function loadCommunity(){
+var el=document.getElementById('commFeed');
+if(!el)return;
+api('/community').then(function(d){
+el.innerHTML=d.posts.map(renderPost).join('');
+el.scrollTop=el.scrollHeight;
+}).catch(function(){el.innerHTML='<p class="text-red-600 text-sm">Could not load community.</p>';});
+}
+
+var html=document.documentElement;
+document.getElementById('y').textContent=new Date().getFullYear();
+document.getElementById('themeBtn').addEventListener('click',function(){
+html.classList.toggle('dark');
+localStorage.setItem('theme',html.classList.contains('dark')?'dark':'light');
+});
+if(localStorage.getItem('theme')==='dark')html.classList.add('dark');
+window.addEventListener('load',function(){
+setTimeout(function(){document.getElementById('loader').classList.add('hide');},400);
+});
+var ctx=document.getElementById('priceChart');
+if(ctx&&typeof Chart!=='undefined'){
+var g=html.classList.contains('dark');
+new Chart(ctx,{type:'line',data:{labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],datasets:[{label:'₹/q',data:[2100,2250,2180,2320,2400,2360,2480],borderColor:'#059669',backgroundColor:'rgba(16,185,129,0.15)',fill:true,tension:0.35,pointRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:g?'#94a3b8':'#64748b'}},y:{grid:{color:g?'#334155':'#e2e8f0'},ticks:{color:g?'#94a3b8':'#64748b'}}}}});
+}
+var track=document.getElementById('tTrack');
+var dots=document.querySelectorAll('.t-dot');
+var ti=0;
+function go(i){ti=i;track.style.transform='translateX(-'+(i*100/3)+'%)';dots.forEach(function(d,j){d.classList.remove('bg-agri-600','bg-slate-300','dark:bg-slate-500');(j===i?d.classList.add('bg-agri-600'):d.classList.add('bg-slate-300','dark:bg-slate-500'));});
+}
+dots.forEach(function(d){d.addEventListener('click',function(){go(+d.dataset.i);});});
+setInterval(function(){go((ti+1)%3);},5000);
+
+loadCommunity();
+
+document.getElementById('commPostBtn').addEventListener('click',function(){
+var inp=document.getElementById('commInput');
+var v=(inp.value||'').trim();
+if(!v)return;
+api('/community',{method:'POST',body:JSON.stringify({body:v})}).then(function(){
+inp.value='';
+toast('Posted to community',true);
+loadCommunity();
+}).catch(function(e){toast(e.message||'Post failed',false);});
+});
+
+document.getElementById('contactForm').addEventListener('submit',function(e){
+e.preventDefault();
+var fd={name:document.getElementById('fn').value.trim(),email:document.getElementById('em').value.trim(),phone:document.getElementById('ph').value.trim(),message:document.getElementById('msg').value.trim()};
+api('/contact',{method:'POST',body:JSON.stringify(fd)}).then(function(){
+toast('Message sent. We will get back to you soon.',true);
+e.target.reset();
+}).catch(function(err){toast(err.message||'Send failed',false);});
+});
+
+document.getElementById('newsletterForm').addEventListener('submit',function(e){
+e.preventDefault();
+var em=document.getElementById('nlEmail').value.trim();
+api('/newsletter',{method:'POST',body:JSON.stringify({email:em})}).then(function(){
+toast('You are on the list. Thanks!',true);
+e.target.reset();
+}).catch(function(err){toast(err.message||'Could not subscribe',false);});
+});
+
+document.querySelectorAll('.scheme-apply').forEach(function(btn){
+btn.addEventListener('click',function(){
+var s=btn.getAttribute('data-scheme');
+api('/scheme-apply',{method:'POST',body:JSON.stringify({scheme:s})}).then(function(d){
+toast('Application received for '+s+'. Ref: '+d.reference,true);
+}).catch(function(e){toast(e.message||'Apply failed',false);});
+});
+});
+
+var ack=document.getElementById('ackBtn');
+if(ack)ack.addEventListener('click',function(){
+api('/dashboard-ack',{method:'POST',body:'{}'}).then(function(d){
+toast('Action acknowledged ('+d.count+' total)',true);
+}).catch(function(e){toast(e.message||'Failed',false);});
+});
+
+document.querySelectorAll('.product-inq').forEach(function(btn){
+btn.addEventListener('click',function(){
+var p=btn.getAttribute('data-product');
+api('/marketplace-inquiry',{method:'POST',body:JSON.stringify({product:p})}).then(function(){
+toast('Inquiry sent for '+p,true);
+}).catch(function(e){toast(e.message||'Failed',false);});
+});
+});
+
+document.querySelectorAll('.mp-conn').forEach(function(btn){
+btn.addEventListener('click',function(){
+var role=btn.getAttribute('data-role');
+var name=btn.getAttribute('data-name');
+api('/marketplace-connect',{method:'POST',body:JSON.stringify({role:role,name:name})}).then(function(){
+toast('Connection request sent: '+name+' ('+role+')',true);
+}).catch(function(e){toast(e.message||'Failed',false);});
+});
+});
+
+document.querySelectorAll('.article-read').forEach(function(btn){
+btn.addEventListener('click',function(){
+var slug=btn.getAttribute('data-slug');
+api('/article-view',{method:'POST',body:JSON.stringify({slug:slug})}).then(function(d){
+showModal(d.title,d.title+'\n\n'+d.excerpt);
+}).catch(function(e){toast(e.message||'Failed',false);});
+});
+});
+
+var vpb=document.getElementById('videoPlayBtn');
+if(vpb)vpb.addEventListener('click',function(){
+api('/video-play',{method:'POST',body:'{}'}).then(function(d){
+showModal(d.title,d.note);
+}).catch(function(e){toast(e.message||'Failed',false);});
+});
+
+document.querySelectorAll('.legal').forEach(function(btn){
+btn.addEventListener('click',function(){
+var page=btn.getAttribute('data-page');
+fetch(API+'/api/legal?page='+encodeURIComponent(page)).then(function(r){return r.json();}).then(function(d){
+showModal(page==='terms'?'Terms of use':'Privacy policy',d.text);
+}).catch(function(){toast('Could not load legal text',false);});
+});
+});
+
+document.querySelectorAll('.soc').forEach(function(btn){
+btn.addEventListener('click',function(){
+var n=btn.getAttribute('data-network');
+toast('Opening '+n+' (demo link)',true);
+});
+});
+
+function applyMpFilter(){
+var q=(document.getElementById('search').value||'').toLowerCase();
+var cat=document.getElementById('filter').value;
+document.querySelectorAll('.mp-product').forEach(function(card){
+var title=(card.querySelector('h3')&&card.querySelector('h3').textContent)||'';
+var matchQ=!q||title.toLowerCase().indexOf(q)!==-1;
+var c=card.getAttribute('data-category');
+var matchC=cat==='All categories'||c===cat;
+card.style.display=matchQ&&matchC?'':'none';
+});
+}
+var s=document.getElementById('search');
+var f=document.getElementById('filter');
+if(s)s.addEventListener('input',applyMpFilter);
+if(f)f.addEventListener('change',applyMpFilter);
+var ci=document.getElementById('commInput');
+if(ci)ci.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();document.getElementById('commPostBtn').click();}});
+})();
+</script>
+</body>
+</html>
